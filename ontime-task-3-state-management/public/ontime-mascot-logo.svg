@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240" fill="none">
+  <!-- Celebration rays on upper right -->
+  <path d="M180 96 L195 79" stroke="#3284CE" stroke-width="8" stroke-linecap="round" />
+  <path d="M188 112 L207 107" stroke="#3284CE" stroke-width="8" stroke-linecap="round" />
+
+  <!-- Shoes -->
+  <g stroke="#525C68" stroke-width="7" stroke-linejoin="round">
+    <ellipse cx="86" cy="212" rx="22" ry="11" fill="#525C68" />
+    <ellipse cx="84" cy="211" rx="13" ry="5" fill="#FFFFFF" stroke="none" />
+    <ellipse cx="146" cy="212" rx="22" ry="11" fill="#525C68" />
+    <ellipse cx="148" cy="211" rx="13" ry="5" fill="#FFFFFF" stroke="none" />
+  </g>
+
+  <!-- Main tilted calendar body -->
+  <g transform="rotate(-7 110 124)">
+    <!-- Thumbs-up left arm/hand -->
+    <path
+      d="M52 132 C34 134 22 128 22 117 C22 110 28 106 34 106 C30 100 32 90 40 90 C46 90 49 97 49 104 L54 104"
+      fill="#FFFFFF"
+      stroke="#525C68"
+      stroke-width="7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M36 116 L45 116 M35 124 L45 124"
+      stroke="#525C68"
+      stroke-width="4.5"
+      stroke-linecap="round"
+    />
+
+    <!-- Calendar outer card -->
+    <rect
+      x="48"
+      y="48"
+      width="124"
+      height="136"
+      rx="22"
+      fill="#FFFFFF"
+      stroke="#525C68"
+      stroke-width="9"
+    />
+
+    <!-- Dark slate top header band -->
+    <path
+      d="M48 70 C48 57.85 57.85 48 70 48 L150 48 C162.15 48 172 57.85 172 70 L172 78 L48 78 Z"
+      fill="#525C68"
+    />
+
+    <!-- Binder ring loops -->
+    <rect
+      x="76"
+      y="30"
+      width="16"
+      height="32"
+      rx="8"
+      fill="#FFFFFF"
+      stroke="#525C68"
+      stroke-width="7"
+    />
+    <rect
+      x="128"
+      y="30"
+      width="16"
+      height="32"
+      rx="8"
+      fill="#FFFFFF"
+      stroke="#525C68"
+      stroke-width="7"
+    />
+
+    <!-- Cute eyebrows -->
+    <path d="M78 88 Q87 82 95 87" stroke="#3284CE" stroke-width="4.5" stroke-linecap="round" />
+    <path d="M126 87 Q134 82 143 88" stroke="#3284CE" stroke-width="4.5" stroke-linecap="round" />
+
+    <!-- Sky-blue expressive eyes -->
+    <ellipse cx="87" cy="108" rx="11.5" ry="14" fill="#3284CE" />
+    <circle cx="83" cy="102" r="4" fill="#FFFFFF" />
+    <circle cx="91" cy="113" r="1.8" fill="#FFFFFF" />
+
+    <ellipse cx="134" cy="108" rx="11.5" ry="14" fill="#3284CE" />
+    <circle cx="130" cy="102" r="4" fill="#FFFFFF" />
+    <circle cx="138" cy="113" r="1.8" fill="#FFFFFF" />
+
+    <!-- Happy mouth -->
+    <path
+      d="M100 112 Q110.5 113 121 112 C121 124 116 129 110.5 129 C105 129 100 124 100 112 Z"
+      fill="#3284CE"
+    />
+    <path d="M105 122 Q110.5 118 116 122 Q110.5 126 105 122 Z" fill="#FFFFFF" />
+
+    <!-- Checklist dots & bars -->
+    <circle cx="77" cy="144" r="5.5" fill="#3284CE" />
+    <rect x="89" y="139" width="32" height="9" rx="4.5" fill="#3284CE" />
+    <circle cx="77" cy="161" r="5.5" fill="#3284CE" />
+    <rect x="89" y="156" width="38" height="9" rx="4.5" fill="#3284CE" />
+  </g>
+
+  <!-- Checkmark Badge & Right Hand -->
+  <circle cx="160" cy="158" r="28" fill="#525C68" stroke="#FFFFFF" stroke-width="4" />
+  <path
+    d="M148 158 L156 167 L173 149"
+    stroke="#FFFFFF"
+    stroke-width="7.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Small holding fingers on right edge -->
+  <path
+    d="M180 148 C191 147 195 153 189 158 C195 161 193 168 186 169 C190 174 185 179 177 177"
+    fill="#FFFFFF"
+    stroke="#525C68"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

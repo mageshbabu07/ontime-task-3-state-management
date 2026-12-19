@@ -1,0 +1,321 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 10. Global default deny for all unlisted collections/documents
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 6. Authentication & verified email requirement
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // 1 & 7. Strict user ownership via Firebase Auth UID
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidEmailString(email) {
+      return email is string
+        && email.size() >= 3
+        && email.size() <= 160
+        && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidDueDateString(dueDate) {
+      return dueDate is string
+        && dueDate.size() >= 10
+        && dueDate.size() <= 40
+        && dueDate.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})?)?)?$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'name', 'email', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.name is string
+        && data.name.trim().size() >= 1
+        && data.name.size() <= 80
+        && isValidEmailString(data.email)
+        && 'email' in request.auth.token
+        && request.auth.token.email is string
+        && data.email.lower() == request.auth.token.email.lower()
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAssignment(data, userId, assignmentId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'subject', 'title', 'description',
+          'dueDate', 'priority', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'subject', 'title', 'description',
+          'dueDate', 'priority', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == assignmentId
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.subject is string
+        && data.subject.trim().size() >= 1
+        && data.subject.size() <= 80
+        && data.title is string
+        && data.title.trim().size() >= 1
+        && data.title.size() <= 120
+        && data.description is string
+        && data.description.size() <= 1000
+        && isValidDueDateString(data.dueDate)
+        && data.priority is string
+        && data.priority in ['low', 'medium', 'high']
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTodoItem(data, userId, todoId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'text', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'text', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == todoId
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.text is string
+        && data.text.trim().size() >= 1
+        && data.text.size() <= 160
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPomodoroStats(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'completedSessions', 'totalFocusMinutes',
+          'lastSessionDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'completedSessions', 'totalFocusMinutes',
+          'lastSessionDate', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.completedSessions is int
+        && data.completedSessions >= 0
+        && data.completedSessions <= 100000
+        && data.totalFocusMinutes is int
+        && data.totalFocusMinutes >= 0
+        && data.totalFocusMinutes <= 1000000
+        && (
+          (data.completedSessions == 0 && data.totalFocusMinutes == 0) ||
+          (data.completedSessions > 0 && data.totalFocusMinutes >= data.completedSessions && data.totalFocusMinutes <= data.completedSessions * 180)
+        )
+        && data.lastSessionDate is string
+        && data.lastSessionDate.size() <= 20
+        && (data.lastSessionDate == '' || data.lastSessionDate.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudyPlanTask(task) {
+      return task is map
+        && task.keys().hasOnly(['assignmentTitle', 'subject', 'duration', 'tip'])
+        && task.assignmentTitle is string
+        && task.assignmentTitle.trim().size() >= 1
+        && task.assignmentTitle.size() <= 120
+        && task.subject is string
+        && task.subject.trim().size() >= 1
+        && task.subject.size() <= 80
+        && task.duration is string
+        && task.duration.trim().size() >= 1
+        && task.duration.size() <= 40
+        && task.tip is string
+        && task.tip.size() <= 300;
+    }
+
+    function isValidStudyPlanDay(dayItem) {
+      return dayItem is map
+        && dayItem.keys().hasOnly(['day', 'dateLabel', 'focus', 'tasks'])
+        && dayItem.day is string
+        && dayItem.day.trim().size() >= 1
+        && dayItem.day.size() <= 40
+        && dayItem.dateLabel is string
+        && dayItem.dateLabel.size() <= 60
+        && dayItem.focus is string
+        && dayItem.focus.size() <= 200
+        && dayItem.tasks is list
+        && dayItem.tasks.size() <= 2
+        && (dayItem.tasks.size() < 1 || isValidStudyPlanTask(dayItem.tasks[0]))
+        && (dayItem.tasks.size() < 2 || isValidStudyPlanTask(dayItem.tasks[1]));
+    }
+
+    function isValidStudyPlan(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'summary', 'days', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'summary', 'days', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.summary is string
+        && data.summary.size() <= 1000
+        && data.days is list
+        && data.days.size() <= 7
+        && (data.days.size() < 1 || isValidStudyPlanDay(data.days[0]))
+        && (data.days.size() < 2 || isValidStudyPlanDay(data.days[1]))
+        && (data.days.size() < 3 || isValidStudyPlanDay(data.days[2]))
+        && (data.days.size() < 4 || isValidStudyPlanDay(data.days[3]))
+        && (data.days.size() < 5 || isValidStudyPlanDay(data.days[4]))
+        && (data.days.size() < 6 || isValidStudyPlanDay(data.days[5]))
+        && (data.days.size() < 7 || isValidStudyPlanDay(data.days[6]))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'updatedAt']);
+      allow delete: if false;
+
+      match /assignments/{assignmentId} {
+        allow get: if isValidId(userId) && isValidId(assignmentId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(assignmentId)
+          && isOwner(userId)
+          && isValidAssignment(incoming(), userId, assignmentId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(assignmentId)
+          && isOwner(userId)
+          && isValidAssignment(incoming(), userId, assignmentId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'title', 'description', 'dueDate', 'priority', 'completed', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(assignmentId) && isOwner(userId);
+      }
+
+      match /todos/{todoId} {
+        allow get: if isValidId(userId) && isValidId(todoId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(todoId)
+          && isOwner(userId)
+          && isValidTodoItem(incoming(), userId, todoId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(todoId)
+          && isOwner(userId)
+          && isValidTodoItem(incoming(), userId, todoId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['text', 'completed', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(todoId) && isOwner(userId);
+      }
+
+      match /pomodoro/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && docId == 'stats' && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && isValidId(docId)
+          && docId == 'stats'
+          && isOwner(userId)
+          && isValidPomodoroStats(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(docId)
+          && docId == 'stats'
+          && isOwner(userId)
+          && isValidPomodoroStats(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().completedSessions >= existing().completedSessions
+          && incoming().totalFocusMinutes >= existing().totalFocusMinutes
+          && incoming().diff(existing()).affectedKeys().hasOnly(['completedSessions', 'totalFocusMinutes', 'lastSessionDate', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /studyPlans/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && docId == 'current' && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && isValidId(docId)
+          && docId == 'current'
+          && isOwner(userId)
+          && isValidStudyPlan(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(docId)
+          && docId == 'current'
+          && isOwner(userId)
+          && isValidStudyPlan(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['summary', 'days', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(docId) && docId == 'current' && isOwner(userId);
+      }
+    }
+  }
+}

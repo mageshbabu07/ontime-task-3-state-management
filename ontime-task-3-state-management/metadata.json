@@ -1,0 +1,6 @@
+{
+  "name": "Student Assignment Tracker",
+  "description": "Mobile-first offline-capable assignment tracker and AI study planner for students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
